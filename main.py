@@ -60,3 +60,74 @@ def principal():
 
 if __name__ == "__main__":
     principal()
+    +++++++++++++++++++++++++++++++++++++++++++++++
+
+
+#include <SPI.h>
+#include <MFRC522.h>
+
+#define PINO_SS 10
+#define PINO_RST 9
+#define PINO_LED 7
+
+MFRC522 rfid(PINO_SS, PINO_RST);
+
+bool ledLigado = false;
+unsigned long inicioLiberacao = 0;
+
+void setup() {
+  Serial.begin(9600);
+
+  SPI.begin();
+  rfid.PCD_Init();
+
+  pinMode(PINO_LED, OUTPUT);
+  digitalWrite(PINO_LED, LOW);
+}
+
+void loop() {
+
+  if (Serial.available() > 0) {
+    char comando = Serial.read();
+
+    if (comando == '1') {
+      digitalWrite(PINO_LED, HIGH);
+      ledLigado = true;
+      inicioLiberacao = millis();
+    }
+    else if (comando == '0') {
+      digitalWrite(PINO_LED, LOW);
+      ledLigado = false;
+    }
+  }
+
+  if (ledLigado && millis() - inicioLiberacao >= 2000) {
+    digitalWrite(PINO_LED, LOW);
+    ledLigado = false;
+  }
+
+  if (!rfid.PICC_IsNewCardPresent() ||
+      !rfid.PICC_ReadCardSerial()) {
+    return;
+  }
+
+  String uid = "";
+
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    if (rfid.uid.uidByte[i] < 0x10) {
+      uid += "0";
+    }
+
+    uid += String(rfid.uid.uidByte[i], HEX);
+  }
+
+  uid.toUpperCase();
+
+  Serial.print("UID:");
+  Serial.println(uid);
+
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+
+  delay(1000);
+}
