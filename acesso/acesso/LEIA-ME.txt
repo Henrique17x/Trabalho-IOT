@@ -1,0 +1,15 @@
+COMO USAR (Windows)
+
+1. Extraia o zip e abra a pasta "acesso" no VS Code (Arquivo > Abrir Pasta).
+2. Abra um terminal na pasta (Terminal > Novo Terminal, perfil Command Prompt) e rode, uma linha por vez:
+   py -m venv venv\acesso
+   venv\acesso\Scripts\activate.bat
+   python -m pip install pyserial mysql-connector-python
+3. Ctrl+Shift+P > Python: Select Interpreter > venv\acesso\Scripts\python.exe
+4. Arduino IDE: abra arduino\acesso\acesso.ino, instale a biblioteca MFRC522, escolha Arduino Uno e carregue.
+5. Em main.py, troque PORTA = "COM4" pela porta da Arduino IDE, se for outra.
+6. Feche o Monitor Serial e rode: python main.py
+7. Em outro Prompt de Comando, dentro da pasta acesso:
+   set /p "RFID_DB_PASSWORD=Senha do MySQL: "
+   php -S 127.0.0.1:8000 -t web
+   Abra http://127.0.0.1:8000/index.php
